@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>다크 멜로: 무의식 심리 정밀 진단</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Courier+Prime:wght@400;700&display=swap');
+
+        body {
+            background-color: #050505;
+            color: #00ff41;
+            font-family: 'Courier Prime', monospace;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+            box-sizing: border-box;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        /* 배경 미세 그리드 패턴 */
+        body::before {
+            content: "";
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: 
+                linear-gradient(rgba(0, 255, 65, 0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(0, 255, 65, 0.03) 1px, transparent 1px);
+            background-size: 20px 20px;
+            z-index: -1;
+            pointer-events: none;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 600px;
+            text-align: center;
+            border: 1px solid #333;
+            padding: 30px;
+            box-shadow: 0 0 30px rgba(0, 0, 0, 0.8);
+            background: rgba(15, 15, 15, 0.95);
+            position: relative;
+            z-index: 1;
+            border-radius: 4px;
+        }
+
+        /* ---------------------------------------------------
+           [핵심 수정] 텍스트 고정 + 빛이 지나가는 스캔 효과 
+           --------------------------------------------------- */
+        h1 {
+            font-size: 1.6rem;
+            margin-bottom: 30px;
+            text-transform: uppercase;
+            border-bottom: 2px solid #333;
+            padding-bottom: 15px;
+            color: #fff; /* 기본 텍스트 색상 */
+            position: relative;
+            overflow: hidden; /* 빛이 글자 밖으로 나가는 것 방지 */
+            display: inline-block; /* 텍스트 너비만큼만 빛 효과 적용 */
+            width: 100%;
+        }
+
+        /* 지나가는 빛 (Scan Light) */
+        h1::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 50%;
+            height: 100%;
+            background: linear-gradient(
+                to right,
+                transparent 0%,
+                rgba(0, 255, 65, 0.8) 50%, /* 강렬한 네온 그린 빛 */
+                transparent 100%
+            );
+            transform: skewX(-25deg); /* 빗살무늬 각도 */
+            animation: shine 3s infinite ease-in-out; /* 3초마다 반복 */
+        }
+
+        @keyframes shine {
+            0% { left: -100%; opacity: 0; }
+            20% { opacity: 1; }
+            50% { left: 200%; opacity: 0; }
+            100% { left: 200%; opacity: 0; } /* 잠시 대기 */
+        }
+        /* --------------------------------------------------- */
+
+        .progress-bar {
+            width: 100%;
+            height: 6px;
+            background-color: #222;
+            margin-bottom: 30px;
+            border-radius: 3px;
+            overflow: hidden;
+        }
+
+        .progress {
+            height: 100%;
+            background: linear-gradient(90deg, #00ff41, #ccffcc);
+            width: 0%;
+            transition: width 0.4s ease;
+            box-shadow: 0 0 10px #00ff41;
+        }
+
+        .question-box {
+            font-size: 1.2rem;
+            margin-bottom: 40px;
+            line-height: 1.5;
+            min-height: 80px;
+            font-weight: bold;
+            color: #ddd;
+        }
+
+        /* 버튼 디자인: 마우스 올리면 빛나는 효과 */
+        .options button {
+            display: block;
+            width: 100%;
+            padding: 18px;
+            margin: 12px 0;
+            background: #111;
+            border: 1px solid #444;
+            color: #00ff41;
+            font-family: inherit;
+            font-size: 1.1rem;
+            cursor: pointer;
+            transition: all 0.3s;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .options button:hover {
+            border-color: #00ff41;
+            background: #0a2a0a;
+            box-shadow: 0 0 15px rgba(0, 255, 65, 0.3);
+            transform: translateY(-2px);
+        }
+
+        /* 결과 화면 */
+        .result-box {
+            display: none;
+            text-align: left;
+            animation: fadeIn 0.5s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .result-header {
+            text-align: center;
+            font-size: 1.8rem;
+            font-weight: bold;
+            margin-bottom: 5px;
+            /* 결과 타이틀은 붉은색 빛 효과 */
+            background: linear-gradient(90deg, #ff3333, #fff, #ff3333);
+            background-size: 200% auto;
+            color: transparent;
+            -webkit-background-clip: text;
+            background-clip: text;
+            animation: textFlow 3s linear infinite;
+        }
+
+        @keyframes textFlow {
+            0% { background-position: 0% 50%; }
+            100% { background-position: 200% 50%; }
+        }
+
+        .diagnosis-code {
+            text-align: center;
+            font-size: 0.8rem;
+            color: #666;
+            margin-bottom: 25px;
+            letter-spacing: 3px;
+            border-bottom: 1px solid #333;
+            padding-bottom: 15px;
+        }
+
+        /* 스탯 그래프 */
+        .stat-container {
+            margin: 20px 0;
+            padding: 15px;
+            background: rgba(255, 255, 255, 0.03);
+            border-radius: 5px;
+        }
+        
+        .stat-row { margin-bottom: 15px; }
+        
+        .stat-label {
+            font-size: 0.85rem;
+            margin-bottom: 8px;
+            display: flex;
+            justify-content: space-between;
+            color: #bbb;
+        }
+
+        .stat-bar-bg {
+            width: 100%;
+            height: 10px;
+            background: #222;
+            border-radius: 5px;
+            overflow: hidden;
+        }
+
+        .stat-bar-fill {
+            height: 100%;
+            width: 0%;
+            transition: width 1.5s cubic-bezier(0.22, 0.61, 0.36, 1);
+        }
+
+        /* 색상별 바 */
+        .fill-red { background: linear-gradient(90deg, #ff3333, #ff6666); }
+        .fill-yellow { background: linear-gradient(90deg, #ffcc00, #ffee99); }
+        .fill-green { background: linear-gradient(90deg, #00ff41, #66ff99); }
+
+        .prescription-box {
+            margin-top: 25px;
+            padding: 20px;
+            border: 1px solid #444;
+            background: #0e0e0e;
+        }
+        
+        .prescription-title {
+            font-weight: bold;
+            color: #fff;
+            margin-bottom: 12px;
+            font-size: 1.1rem;
+        }
+        
+        .prescription-text {
+            font-size: 0.95rem;
+            color: #ccc;
+            line-height: 1.7;
+        }
+
+        .restart-button {
+            background-color: transparent;
+            color: #fff;
+            border: 1px solid #555;
+            padding: 15px;
+            font-size: 1rem;
+            margin-top: 25px;
+            width: 100%;
+            cursor: pointer;
+            transition: 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .restart-button:hover {
+            border-color: #fff;
+            background: rgba(255,255,255,0.1);
+        }
+
+        .ad-container {
+            margin-top: 40px;
+            border-top: 1px solid #333;
+            padding-top: 20px;
+        }
+
+        .ad-disclaimer {
+            font-size: 0.7rem;
+            color: #555;
+            text-align: right;
+            margin-top: 8px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div id="quiz-container">
+        <h1>Dark Mello Analysis</h1>
+        
+        <div class="progress-bar"><div class="progress" id="progress"></div></div>
+        <div class="question-box" id="question"></div>
+        <div class="options" id="options"></div>
+    </div>
+
+    <div id="result-container" class="result-box">
+        <div class="result-header" id="result-type"></div>
+        <div class="diagnosis-code" id="diagnosis-code"></div>
+
+        <div class="stat-container">
+            <div class="stat-row">
+                <div class="stat-label"><span>❤️‍🔥 도파민 중독도 (Dopamine)</span><span id="stat-1-score">0%</span></div>
+                <div class="stat-bar-bg"><div class="stat-bar-fill fill-red" id="stat-1"></div></div>
+            </div>
+            <div class="stat-row">
+                <div class="stat-label"><span>🚑 구원자 콤플렉스 (Savior)</span><span id="stat-2-score">0%</span></div>
+                <div class="stat-bar-bg"><div class="stat-bar-fill fill-yellow" id="stat-2"></div></div>
+            </div>
+            <div class="stat-row">
+                <div class="stat-label"><span>🛡️ 자존감 방어력 (Defense)</span><span id="stat-3-score">0%</span></div>
+                <div class="stat-bar-bg"><div class="stat-bar-fill fill-green" id="stat-3"></div></div>
+            </div>
+        </div>
+
+        <div class="prescription-box">
+            <div class="prescription-title">📋 닥터 멜로의 분석 리포트</div>
+            <div class="prescription-text" id="result-desc"></div>
+        </div>
+        
+        <button class="restart-button" onclick="restartQuiz()">
+            <span>↻</span> 시스템 리부트 (다시 진단하기)
+        </button>
+        
+        <div style="margin-top: 20px; font-size: 0.7rem; color: #444; text-align: center;">
+            * AI Based Psychological Pattern Simulation
+        </div>
+    </div>
+
+    <div class="ad-container">
+        <script src="https://ads-partners.coupang.com/g.js"></script>
+        <script>
+            new PartnersCoupang.G({"id":934700,"trackingCode":"AF6743075","subId":null,"template":"carousel","width":"100%","height":"140"});
+        </script>
+        <div class="ad-disclaimer">이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</div>
+    </div>
+</div>
+
+<script>
+    const questions = [
+        { q: "Q1. 남자가 나에게 너무 잘해주면, 왠지 모르게 지루함을 느낀다.", a: 5 },
+        { q: "Q2. '내가 노력하면 이 남자를 바꿀 수 있다'고 믿는 편이다.", a: 5 },
+        { q: "Q3. 연락이 안 되거나 차가울 때, 화가 나기보다 오히려 더 안달이 난다.", a: 5 },
+        { q: "Q4. 평온한 연애보다는 롤러코스터 같은 감정 기복이 있어야 사랑 같다.", a: 4 },
+        { q: "Q5. 주변에서 '그 사람은 절대 아니야'라고 말려도 귀에 들어오지 않는다.", a: 5 },
+        { q: "Q6. 나의 희생과 헌신이 깊을수록 사랑이 증명된다고 믿는다.", a: 4 },
+        { q: "Q7. 상처가 있는 남자에게 묘한 모성애나 연민을 느낀다.", a: 4 },
+        { q: "Q8. 안정적인 관계가 지속되면 '이 사람이 식었나?' 하고 불안해진다.", a: 5 },
+        { q: "Q9. 나쁜 짓을 하다가도 한 번 다정하게 해주면 금방 용서가 된다.", a: 5 },
+        { q: "Q10. 나의 자존감이 연애 상태에 따라 롤러코스터를 탄다.", a: 3 }
+    ];
+
+    let currentQ = 0;
+    let score = 0;
+
+    const qEl = document.getElementById("question");
+    const optEl = document.getElementById("options");
+    const quizCon = document.getElementById("quiz-container");
+    const resCon = document.getElementById("result-container");
+    const resType = document.getElementById("result-type");
+    const diagCode = document.getElementById("diagnosis-code");
+    const resDesc = document.getElementById("result-desc");
+    const prog = document.getElementById("progress");
+
+    function loadQ() {
+        const q = questions[currentQ];
+        qEl.innerText = q.q;
+        optEl.innerHTML = "";
+        
+        const btnY = document.createElement("button");
+        btnY.innerText = "YES (그렇다)";
+        btnY.onclick = () => nextQ(q.a);
+        
+        const btnN = document.createElement("button");
+        btnN.innerText = "NO (아니다)";
+        btnN.onclick = () => nextQ(0);
+
+        optEl.appendChild(btnY);
+        optEl.appendChild(btnN);
+
+        prog.style.width = ((currentQ / questions.length) * 100) + "%";
+    }
+
+    function nextQ(val) {
+        score += val;
+        currentQ++;
+        if (currentQ < questions.length) {
+            loadQ();
+        } else {
+            showResult();
+        }
+    }
+
+    function showResult() {
+        quizCon.style.display = "none";
+        resCon.style.display = "block";
+        
+        let type = "";
+        let code = "";
+        let desc = "";
+        
+        // 그래프 수치 설정
+        let stat1 = 0; // 도파민 (높으면 나쁨)
+        let stat2 = 0; // 구원자 (높으면 나쁨)
+        let stat3 = 0; // 방어력 (낮으면 나쁨)
+
+        if (score >= 40) {
+            type = "TYPE: 도파민 노예 (DANGER)";
+            code = "CODE: RED-99 // SYSTEM CRITICAL";
+            stat1 = 98; stat2 = 90; stat3 = 10;
+            desc = "<strong>[정밀 분석]</strong><br>당신의 뇌는 사랑이 아닌 '고통'을 쾌락으로 인식하고 있습니다. 불안하지 않으면 사랑이 아니라고 착각하는 무의식이 당신을 좀먹고 있습니다.<br><br><strong>[솔루션]</strong><br>당장 그와의 연락을 끊고 '지루한 일상'을 견디는 훈련이 필요합니다.";
+        } else if (score >= 25) {
+            type = "TYPE: 잠재적 불나방 (WARNING)";
+            code = "CODE: YELLOW-50 // CAUTION REQUIRED";
+            stat1 = 65; stat2 = 55; stat3 = 45;
+            desc = "<strong>[정밀 분석]</strong><br>이성적으로는 알지만 감정이 통제되지 않는 상태입니다. 자존감이 조금만 낮아져도 나쁜 남자에게 급격히 끌려갈 수 있는 위험 구간입니다.<br><br><strong>[솔루션]</strong><br>연민과 사랑을 구분하십시오. 불쌍한 남자는 돕는 게 아니라 피해야 합니다.";
+        } else {
+            type = "TYPE: 철벽 방어막 (SAFE)";
+            code = "CODE: GREEN-01 // STABLE CONDITION";
+            stat1 = 15; stat2 = 20; stat3 = 92;
+            desc = "<strong>[정밀 분석]</strong><br>당신은 건강한 자존감을 가지고 있습니다. 자극적인 유혹보다는 안정적인 신뢰 관계를 구축할 능력이 탁월합니다.<br><br><strong>[솔루션]</strong><br>지금의 기준을 유지하며 좋은 사람을 알아보는 당신의 안목을 믿으세요.";
+        }
+
+        resType.innerText = type;
+        diagCode.innerText = code;
+        resDesc.innerHTML = desc;
+
+        // 그래프 애니메이션 실행 (약간의 딜레이 후)
+        setTimeout(() => {
+            document.getElementById('stat-1').style.width = stat1 + "%";
+            document.getElementById('stat-1-score').innerText = stat1 + "%";
+            
+            document.getElementById('stat-2').style.width = stat2 + "%";
+            document.getElementById('stat-2-score').innerText = stat2 + "%";
+            
+            document.getElementById('stat-3').style.width = stat3 + "%";
+            document.getElementById('stat-3-score').innerText = stat3 + "%";
+        }, 100);
+    }
+
+    function restartQuiz() {
+        currentQ = 0;
+        score = 0;
+        
+        // 그래프 초기화
+        document.getElementById('stat-1').style.width = "0%";
+        document.getElementById('stat-2').style.width = "0%";
+        document.getElementById('stat-3').style.width = "0%";
+        
+        resCon.style.display = "none";
+        quizCon.style.display = "block";
+        loadQ();
+    }
+
+    loadQ();
+</script>
+
+</body>
+</html>
